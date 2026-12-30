@@ -34,7 +34,9 @@ ENGINE_DEFAULTS = {
 }
 
 
-def create_db_engine(config):
+def create_db_engine(config, writable=False):
+    """The engine for config. It is read-only unless writable, which the
+    admin pages use: writable connections also run in transactions."""
     settings = {key: config.get(key, default) for key, default in ENGINE_DEFAULTS.items()}
     url = config.get('DB_URL') or URL.create(
         'mysql+mysqlconnector',
@@ -46,7 +48,9 @@ def create_db_engine(config):
     )
     engine = create_engine(
         url,
-        isolation_level='AUTOCOMMIT',  # as before: every statement commits
+        # Read-only: every statement commits, as before. Writable: the
+        # session commits or rolls back a change as a whole.
+        **({} if writable else {'isolation_level': 'AUTOCOMMIT'}),
         pool_pre_ping=True,            # replace connections the server has closed
         pool_size=settings['DB_POOL_SIZE'],
         max_overflow=settings['DB_MAX_OVERFLOW'],
@@ -55,7 +59,8 @@ def create_db_engine(config):
         echo=settings['DB_ECHO'],
     )
     collation.install(engine)
-    event.listen(engine, 'connect', _read_only_hook(READ_ONLY[engine.dialect.name]))
+    if not writable:
+        event.listen(engine, 'connect', _read_only_hook(READ_ONLY[engine.dialect.name]))
     return engine
 
 

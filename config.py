@@ -19,6 +19,13 @@ if os.getenv('DW_OP_DB_POOL_RECYCLE'):
 DB_ECHO = os.getenv('DW_OP_DB_ECHO', '') == '1'
 
 DISABLE_AUTH = False
+
+# Accounts from USERS that may edit at /admin, comma-separated. Empty: no /admin.
+ADMIN_USERS = tuple(name for name in os.getenv('DW_OP_ADMIN_USERS', '').split(',') if name)
+# Optionally, a database account of its own for /admin, which may write.
+if os.getenv('DW_OP_ADMIN_DB_USER'):
+    ADMIN_DB_USER = os.environ['DW_OP_ADMIN_DB_USER']
+    ADMIN_DB_PWD = os.getenv('DW_OP_ADMIN_DB_PWD', '')
 BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 
 USERS = (

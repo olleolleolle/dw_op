@@ -231,3 +231,18 @@ Production runs at https://op.drachenwald.org/ on the Drachenwald VPS, from the
 
 the OP uses a google service account to send email & add recommendations to a spreadsheet. The details for this account can be found under the workspace admin accounts on https://console.cloud.google.com/
 https://apps.google.com/supportwidget/articlehome?hl=en&article_url=https%3A%2F%2Fsupport.google.com%2Fa%2Fanswer%2F7378726%3Fhl%3Den&assistant_id=generic-unu&product_context=7378726&product_name=UnuFlow&trigger_context=a
+
+## Editing at /admin
+
+`/admin` edits the records through Flask-Admin: personae (with their titles),
+people, awards, and the lists behind them, such as award types, events, reigns,
+scribes and scroll status. It is off unless `ADMIN_USERS` (`DW_OP_ADMIN_USERS`,
+comma-separated) names accounts from `USERS`; they log in at `/login`.
+`DISABLE_AUTH` does not open it.
+
+The rest of the app stays read-only: `/admin` writes through an engine of its
+own, and each save is one transaction. `ADMIN_DB_USER` and `ADMIN_DB_PWD`
+(`DW_OP_ADMIN_DB_USER`, `DW_OP_ADMIN_DB_PWD`) give it a database account of
+its own. Dates are checked and stored as YYYY-MM-DD. New records get the next
+free id. Each change is logged with who made it and the record's table and
+id, without its contents.

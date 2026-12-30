@@ -46,8 +46,9 @@ def create_app(test_config=None):
     from dw_op.auth import User
     app.config['USERS'] = { x[0]: User(*x) for x in app.config.get('USERS', ()) }
 
-    from dw_op import auth, db, editor, health, public, recommend, signet
+    from dw_op import admin, auth, db, editor, health, public, recommend, signet
     db.init_app(app)
+    admin.init_app(app)
     app.register_blueprint(public.bp)
     app.register_blueprint(recommend.bp)
     app.register_blueprint(signet.bp)

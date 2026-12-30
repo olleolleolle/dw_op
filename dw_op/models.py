@@ -87,6 +87,10 @@ class Base(DeclarativeBase):
 
 class Region(Base):
     __tablename__ = 'regions'
+
+    def __str__(self):
+        return self.name or 'Region %s' % self.id
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     name: Mapped[str | None] = mapped_column(names_text())
 
@@ -94,6 +98,10 @@ class Region(Base):
 class Group(Base):
     """A kingdom, principality or barony: a branch that gives awards."""
     __tablename__ = 'groups'
+
+    def __str__(self):
+        return self.name
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     name: Mapped[str] = mapped_column(names_text())
     accept_recommendations: Mapped[bool] = mapped_column(
@@ -102,12 +110,20 @@ class Group(Base):
 
 class AwardCategory(Base):
     __tablename__ = 'award_categories'
+
+    def __str__(self):
+        return self.category
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     category: Mapped[str] = mapped_column(names_text())
 
 
 class AwardType(Base):
     __tablename__ = 'award_types'
+
+    def __str__(self):
+        return '%s (%s)' % (self.name, self.group.name if self.group else self.group_id)
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     name: Mapped[str] = mapped_column(names_text())
     precedence: Mapped[int] = mapped_column(Integer)
@@ -137,12 +153,20 @@ class AwardType(Base):
 class Crown(Base):
     """A royal couple (or one sovereign) who gave awards."""
     __tablename__ = 'crowns'
+
+    def __str__(self):
+        return self.name or 'Crown %s' % self.id
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     name: Mapped[str | None] = mapped_column(names_text())
 
 
 class Event(Base):
     __tablename__ = 'events'
+
+    def __str__(self):
+        return self.name
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     startdate: Mapped[datetime.date | None] = mapped_column(Date)
     name: Mapped[str] = mapped_column(names_text())
@@ -153,6 +177,10 @@ class Event(Base):
 class Person(Base):
     """A real person, who has one or more personae."""
     __tablename__ = 'people'
+
+    def __str__(self):
+        return 'Person %s' % self.id
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False, server_default=text('0'))
     surname: Mapped[str | None] = mapped_column(names_text(), comment='2023-07-02: NULL until consent is given')
     forename: Mapped[str | None] = mapped_column(names_text(), comment='2023-07-02: NULL until consent is given')
@@ -204,6 +232,10 @@ class Person(Base):
 class Persona(Base):
     """A name someone is known by. One persona per person is official."""
     __tablename__ = 'personae'
+
+    def __str__(self):
+        return self.name
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     name: Mapped[str] = mapped_column(names_text())
     pronouns: Mapped[str | None] = mapped_column(names_text(32), comment='Preferred pronouns')
@@ -213,7 +245,7 @@ class Persona(Base):
     search_name: Mapped[str | None] = mapped_column(names_text())
 
     person: Mapped[Person] = relationship(back_populates='personae')
-    titles: Mapped[list['Title']] = relationship(order_by='Title.id')
+    titles: Mapped[list['Title']] = relationship(back_populates='persona', order_by='Title.id')
 
     @hybrid_property
     def is_official(self):
@@ -260,9 +292,15 @@ class Title(Base):
     main: Mapped[bool | None] = mapped_column(Boolean)
     display_title: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text('0'))
 
+    persona: Mapped[Persona] = relationship(back_populates='titles')
+
 
 class Scribe(Base):
     __tablename__ = 'scribes'
+
+    def __str__(self):
+        return self.name
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     name: Mapped[str] = mapped_column(names_text())
     description: Mapped[str | None] = mapped_column(names_text())
@@ -270,6 +308,10 @@ class Scribe(Base):
 
 class ScrollStatus(Base):
     __tablename__ = 'scroll_status'
+
+    def __str__(self):
+        return self.name
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     name: Mapped[str] = mapped_column(names_text())
 
@@ -300,10 +342,16 @@ class Award(Base):
         return parse_date(self.date)
     crown: Mapped[Crown | None] = relationship()
     event: Mapped[Event | None] = relationship()
+    scribe: Mapped['Scribe | None'] = relationship()
+    scroll_status: Mapped['ScrollStatus | None'] = relationship()
 
 
 class Reign(Base):
     __tablename__ = 'reigns'
+
+    def __str__(self):
+        return '%s (%s)' % (self.sovereigns or 'Reign %s' % self.id, self.begin)
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     sov1: Mapped[str | None] = mapped_column(names_text())
     sov2: Mapped[str | None] = mapped_column(names_text())
